@@ -1,0 +1,1835 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>JMeter Mastery</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=Syne:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0a0a0f;
+    --surface: #111118;
+    --card: #16161f;
+    --border: #2a2a3a;
+    --accent: #ff6b35;
+    --accent2: #00d4ff;
+    --accent3: #a855f7;
+    --text: #e8e8f0;
+    --muted: #8888aa;
+    --success: #22c55e;
+    --warning: #f59e0b;
+    --danger: #ef4444;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Syne', sans-serif;
+    overflow-x: hidden;
+  }
+
+  /* Noise texture overlay */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.03'/%3E%3C/svg%3E");
+    pointer-events: none;
+    z-index: 999;
+  }
+
+  /* ===== LAYOUT ===== */
+  .app {
+    display: flex;
+    min-height: 100vh;
+  }
+
+  /* ===== SIDEBAR ===== */
+  .sidebar {
+    width: 280px;
+    background: var(--surface);
+    border-right: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    position: fixed;
+    top: 0;
+    left: 0;
+    height: 100vh;
+    overflow-y: auto;
+    z-index: 100;
+    transition: transform 0.3s ease;
+  }
+
+  .sidebar-logo {
+    padding: 28px 24px 20px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .logo-tag {
+    font-family: 'Space Mono', monospace;
+    font-size: 10px;
+    color: var(--accent);
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    margin-bottom: 6px;
+  }
+
+  .logo-title {
+    font-size: 26px;
+    font-weight: 800;
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    line-height: 1;
+  }
+
+  .progress-bar-wrap {
+    padding: 16px 24px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .progress-label {
+    font-size: 11px;
+    color: var(--muted);
+    font-family: 'Space Mono', monospace;
+    margin-bottom: 8px;
+    display: flex;
+    justify-content: space-between;
+  }
+
+  .progress-track {
+    height: 4px;
+    background: var(--border);
+    border-radius: 2px;
+    overflow: hidden;
+  }
+
+  .progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--accent), var(--accent2));
+    border-radius: 2px;
+    transition: width 0.5s ease;
+  }
+
+  .nav-section {
+    padding: 16px 0;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .nav-section-title {
+    padding: 4px 24px 10px;
+    font-size: 10px;
+    font-family: 'Space Mono', monospace;
+    color: var(--muted);
+    letter-spacing: 2px;
+    text-transform: uppercase;
+  }
+
+  .nav-item {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 10px 24px;
+    cursor: pointer;
+    transition: all 0.2s;
+    border-left: 3px solid transparent;
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--muted);
+  }
+
+  .nav-item:hover {
+    background: rgba(255,107,53,0.08);
+    color: var(--text);
+    border-left-color: var(--accent);
+  }
+
+  .nav-item.active {
+    background: rgba(255,107,53,0.12);
+    color: var(--accent);
+    border-left-color: var(--accent);
+  }
+
+  .nav-item.done {
+    color: var(--success);
+  }
+
+  .nav-icon {
+    font-size: 16px;
+    width: 20px;
+    text-align: center;
+  }
+
+  .nav-badge {
+    margin-left: auto;
+    background: var(--accent);
+    color: white;
+    font-size: 9px;
+    font-family: 'Space Mono', monospace;
+    padding: 2px 6px;
+    border-radius: 10px;
+  }
+
+  .nav-badge.done {
+    background: var(--success);
+  }
+
+  /* ===== MAIN CONTENT ===== */
+  .main {
+    margin-left: 280px;
+    flex: 1;
+    min-height: 100vh;
+  }
+
+  .topbar {
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    padding: 16px 40px;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    position: sticky;
+    top: 0;
+    z-index: 50;
+  }
+
+  .topbar-title {
+    font-size: 18px;
+    font-weight: 700;
+  }
+
+  .topbar-tag {
+    font-family: 'Space Mono', monospace;
+    font-size: 10px;
+    padding: 4px 10px;
+    border-radius: 4px;
+    background: rgba(0,212,255,0.1);
+    color: var(--accent2);
+    border: 1px solid rgba(0,212,255,0.2);
+    margin-left: auto;
+  }
+
+  .content-area {
+    padding: 40px;
+    max-width: 900px;
+  }
+
+  /* ===== PAGES ===== */
+  .page { display: none; }
+  .page.active { display: block; }
+
+  /* ===== HERO ===== */
+  .hero {
+    position: relative;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 48px;
+    margin-bottom: 32px;
+    overflow: hidden;
+  }
+
+  .hero::before {
+    content: '';
+    position: absolute;
+    top: -80px;
+    right: -80px;
+    width: 300px;
+    height: 300px;
+    background: radial-gradient(circle, rgba(255,107,53,0.15) 0%, transparent 70%);
+    pointer-events: none;
+  }
+
+  .hero-eyebrow {
+    font-family: 'Space Mono', monospace;
+    font-size: 11px;
+    color: var(--accent);
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    margin-bottom: 16px;
+  }
+
+  .hero-h1 {
+    font-size: 48px;
+    font-weight: 800;
+    line-height: 1.1;
+    margin-bottom: 20px;
+  }
+
+  .hero-h1 span {
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+
+  .hero-sub {
+    font-size: 16px;
+    color: var(--muted);
+    line-height: 1.7;
+    max-width: 500px;
+    margin-bottom: 32px;
+  }
+
+  .btn-start {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    background: var(--accent);
+    color: white;
+    border: none;
+    padding: 14px 28px;
+    border-radius: 8px;
+    font-family: 'Syne', sans-serif;
+    font-size: 15px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+
+  .btn-start:hover {
+    background: #ff8055;
+    transform: translateY(-2px);
+    box-shadow: 0 8px 24px rgba(255,107,53,0.3);
+  }
+
+  /* ===== STAT CARDS ===== */
+  .stats-row {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 16px;
+    margin-bottom: 32px;
+  }
+
+  .stat-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 24px;
+    text-align: center;
+    transition: border-color 0.2s;
+  }
+
+  .stat-card:hover { border-color: var(--accent); }
+
+  .stat-num {
+    font-size: 36px;
+    font-weight: 800;
+    font-family: 'Space Mono', monospace;
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+
+  .stat-label {
+    font-size: 12px;
+    color: var(--muted);
+    margin-top: 4px;
+  }
+
+  /* ===== LESSON CARD ===== */
+  .lesson-header {
+    display: flex;
+    align-items: flex-start;
+    gap: 20px;
+    margin-bottom: 32px;
+  }
+
+  .lesson-num {
+    width: 56px;
+    height: 56px;
+    border-radius: 12px;
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: 'Space Mono', monospace;
+    font-size: 20px;
+    font-weight: 700;
+    color: white;
+    flex-shrink: 0;
+  }
+
+  .lesson-meta h2 {
+    font-size: 28px;
+    font-weight: 800;
+    margin-bottom: 8px;
+  }
+
+  .lesson-meta p {
+    color: var(--muted);
+    font-size: 14px;
+    line-height: 1.6;
+  }
+
+  /* ===== CONTENT BLOCKS ===== */
+  .info-block {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 24px;
+    margin-bottom: 20px;
+  }
+
+  .info-block h3 {
+    font-size: 16px;
+    font-weight: 700;
+    margin-bottom: 14px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    color: var(--accent2);
+  }
+
+  .info-block p {
+    color: var(--muted);
+    font-size: 14px;
+    line-height: 1.7;
+    margin-bottom: 12px;
+  }
+
+  .info-block p:last-child { margin-bottom: 0; }
+
+  .highlight-box {
+    background: rgba(255,107,53,0.08);
+    border: 1px solid rgba(255,107,53,0.25);
+    border-radius: 8px;
+    padding: 16px 20px;
+    margin: 12px 0;
+    font-size: 14px;
+    color: var(--text);
+    line-height: 1.7;
+  }
+
+  .code-block {
+    background: #0d0d15;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 16px 20px;
+    font-family: 'Space Mono', monospace;
+    font-size: 13px;
+    color: var(--accent2);
+    margin: 12px 0;
+    overflow-x: auto;
+    line-height: 1.7;
+  }
+
+  .code-block .comment { color: var(--muted); }
+  .code-block .keyword { color: var(--accent); }
+  .code-block .string { color: var(--success); }
+
+  /* ===== COMPONENT GRID ===== */
+  .component-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 16px;
+    margin-bottom: 20px;
+  }
+
+  .component-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 20px;
+    cursor: pointer;
+    transition: all 0.2s;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .component-card::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 3px;
+    background: linear-gradient(90deg, var(--accent), var(--accent2));
+    transform: scaleX(0);
+    transition: transform 0.3s;
+  }
+
+  .component-card:hover::before { transform: scaleX(1); }
+  .component-card:hover { border-color: var(--accent); transform: translateY(-3px); }
+
+  .component-icon { font-size: 28px; margin-bottom: 12px; }
+
+  .component-name {
+    font-size: 16px;
+    font-weight: 700;
+    margin-bottom: 6px;
+    color: var(--text);
+  }
+
+  .component-desc {
+    font-size: 13px;
+    color: var(--muted);
+    line-height: 1.6;
+  }
+
+  /* ===== STEP LIST ===== */
+  .step-list { list-style: none; margin-bottom: 20px; }
+
+  .step-item {
+    display: flex;
+    gap: 16px;
+    padding: 16px 0;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .step-item:last-child { border-bottom: none; }
+
+  .step-num {
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: 'Space Mono', monospace;
+    font-size: 13px;
+    font-weight: 700;
+    color: white;
+    flex-shrink: 0;
+  }
+
+  .step-content h4 {
+    font-size: 15px;
+    font-weight: 700;
+    margin-bottom: 6px;
+  }
+
+  .step-content p {
+    font-size: 13px;
+    color: var(--muted);
+    line-height: 1.6;
+  }
+
+  /* ===== TABLE ===== */
+  .data-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-bottom: 20px;
+    font-size: 13px;
+  }
+
+  .data-table th {
+    background: rgba(255,107,53,0.1);
+    padding: 12px 16px;
+    text-align: left;
+    font-family: 'Space Mono', monospace;
+    font-size: 11px;
+    color: var(--accent);
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .data-table td {
+    padding: 12px 16px;
+    border-bottom: 1px solid var(--border);
+    color: var(--muted);
+    vertical-align: top;
+    line-height: 1.6;
+  }
+
+  .data-table td:first-child {
+    color: var(--accent2);
+    font-family: 'Space Mono', monospace;
+    font-weight: 700;
+  }
+
+  .data-table tr:hover td { background: rgba(255,255,255,0.02); }
+
+  /* ===== QUIZ ===== */
+  .quiz-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 28px;
+    margin-bottom: 20px;
+  }
+
+  .quiz-q {
+    font-size: 16px;
+    font-weight: 700;
+    margin-bottom: 20px;
+    line-height: 1.5;
+  }
+
+  .quiz-q span {
+    font-family: 'Space Mono', monospace;
+    font-size: 12px;
+    color: var(--accent);
+    background: rgba(255,107,53,0.1);
+    padding: 2px 8px;
+    border-radius: 4px;
+    margin-right: 10px;
+  }
+
+  .quiz-options { display: flex; flex-direction: column; gap: 10px; }
+
+  .quiz-opt {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    padding: 14px 18px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    cursor: pointer;
+    transition: all 0.2s;
+    font-size: 14px;
+    color: var(--muted);
+    text-align: left;
+  }
+
+  .quiz-opt:hover {
+    border-color: var(--accent);
+    color: var(--text);
+  }
+
+  .quiz-opt.correct {
+    border-color: var(--success);
+    background: rgba(34,197,94,0.08);
+    color: var(--success);
+  }
+
+  .quiz-opt.wrong {
+    border-color: var(--danger);
+    background: rgba(239,68,68,0.08);
+    color: var(--danger);
+  }
+
+  .quiz-opt-letter {
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    background: var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: 'Space Mono', monospace;
+    font-size: 11px;
+    font-weight: 700;
+    flex-shrink: 0;
+  }
+
+  .quiz-feedback {
+    margin-top: 14px;
+    padding: 14px 18px;
+    border-radius: 8px;
+    font-size: 13px;
+    line-height: 1.6;
+    display: none;
+  }
+
+  .quiz-feedback.show { display: block; }
+  .quiz-feedback.correct { background: rgba(34,197,94,0.1); border: 1px solid rgba(34,197,94,0.3); color: var(--success); }
+  .quiz-feedback.wrong { background: rgba(239,68,68,0.1); border: 1px solid rgba(239,68,68,0.3); color: #ff9999; }
+
+  /* ===== CHEAT SHEET ===== */
+  .cheat-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 16px;
+    margin-bottom: 20px;
+  }
+
+  .cheat-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 20px;
+  }
+
+  .cheat-card h4 {
+    font-size: 13px;
+    font-family: 'Space Mono', monospace;
+    color: var(--accent);
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    margin-bottom: 14px;
+    padding-bottom: 10px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .cheat-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    padding: 8px 0;
+    border-bottom: 1px solid rgba(255,255,255,0.04);
+    font-size: 13px;
+    gap: 12px;
+  }
+
+  .cheat-row:last-child { border-bottom: none; }
+
+  .cheat-key {
+    color: var(--accent2);
+    font-family: 'Space Mono', monospace;
+    font-size: 12px;
+    flex-shrink: 0;
+  }
+
+  .cheat-val {
+    color: var(--muted);
+    text-align: right;
+    font-size: 12px;
+    line-height: 1.5;
+  }
+
+  /* ===== NAV BUTTONS ===== */
+  .lesson-nav {
+    display: flex;
+    justify-content: space-between;
+    margin-top: 40px;
+    padding-top: 24px;
+    border-top: 1px solid var(--border);
+  }
+
+  .btn-nav {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 12px 22px;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    background: var(--card);
+    color: var(--text);
+    font-family: 'Syne', sans-serif;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+
+  .btn-nav:hover {
+    border-color: var(--accent);
+    color: var(--accent);
+  }
+
+  .btn-nav.primary {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: white;
+  }
+
+  .btn-nav.primary:hover {
+    background: #ff8055;
+    box-shadow: 0 4px 16px rgba(255,107,53,0.3);
+    color: white;
+  }
+
+  /* ===== TAGS ===== */
+  .tag {
+    display: inline-block;
+    font-family: 'Space Mono', monospace;
+    font-size: 10px;
+    padding: 3px 8px;
+    border-radius: 4px;
+    margin: 2px;
+  }
+
+  .tag-blue { background: rgba(0,212,255,0.1); color: var(--accent2); border: 1px solid rgba(0,212,255,0.2); }
+  .tag-orange { background: rgba(255,107,53,0.1); color: var(--accent); border: 1px solid rgba(255,107,53,0.2); }
+  .tag-purple { background: rgba(168,85,247,0.1); color: var(--accent3); border: 1px solid rgba(168,85,247,0.2); }
+
+  /* ===== MOBILE ===== */
+  .menu-toggle {
+    display: none;
+    background: none;
+    border: none;
+    color: var(--text);
+    font-size: 22px;
+    cursor: pointer;
+  }
+
+  @media (max-width: 900px) {
+    .sidebar {
+      transform: translateX(-100%);
+    }
+    .sidebar.open {
+      transform: translateX(0);
+    }
+    .main {
+      margin-left: 0;
+    }
+    .menu-toggle { display: block; }
+    .content-area { padding: 24px; }
+    .stats-row { grid-template-columns: 1fr; }
+    .component-grid { grid-template-columns: 1fr; }
+    .cheat-grid { grid-template-columns: 1fr; }
+    .hero-h1 { font-size: 32px; }
+    .hero { padding: 32px; }
+  }
+
+  /* ===== ANIMATION ===== */
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(16px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .page.active .content-area > * {
+    animation: fadeIn 0.4s ease forwards;
+  }
+
+  .page.active .content-area > *:nth-child(2) { animation-delay: 0.05s; }
+  .page.active .content-area > *:nth-child(3) { animation-delay: 0.1s; }
+  .page.active .content-area > *:nth-child(4) { animation-delay: 0.15s; }
+
+  /* flowchart */
+  .flow {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 16px 0;
+    flex-wrap: wrap;
+  }
+
+  .flow-box {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 10px 18px;
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--accent2);
+  }
+
+  .flow-arr { color: var(--accent); font-size: 18px; }
+
+  .done-banner {
+    background: linear-gradient(135deg, rgba(34,197,94,0.15), rgba(0,212,255,0.1));
+    border: 1px solid rgba(34,197,94,0.3);
+    border-radius: 12px;
+    padding: 20px 24px;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    margin-top: 24px;
+  }
+
+  .done-icon { font-size: 32px; }
+
+  .done-text h4 {
+    font-size: 16px;
+    font-weight: 700;
+    color: var(--success);
+    margin-bottom: 4px;
+  }
+
+  .done-text p { font-size: 13px; color: var(--muted); }
+</style>
+</head>
+<body>
+
+<!-- SIDEBAR -->
+<div class="sidebar" id="sidebar">
+  <div class="sidebar-logo">
+    <div class="logo-tag">// LEARNING TOOL</div>
+    <div class="logo-title">JMeter<br>Mastery</div>
+  </div>
+
+  <div class="progress-bar-wrap">
+    <div class="progress-label">
+      <span>TIẾN ĐỘ HỌC</span>
+      <span id="progress-pct">0%</span>
+    </div>
+    <div class="progress-track">
+      <div class="progress-fill" id="progress-fill" style="width:0%"></div>
+    </div>
+  </div>
+
+  <div class="nav-section">
+    <div class="nav-section-title">// BẮT ĐẦU</div>
+    <div class="nav-item active" onclick="goTo('home')" id="nav-home">
+      <span class="nav-icon">🏠</span> Tổng quan
+    </div>
+    <div class="nav-item" onclick="goTo('intro')" id="nav-intro">
+      <span class="nav-icon">💡</span> JMeter là gì?
+    </div>
+  </div>
+
+  <div class="nav-section">
+    <div class="nav-section-title">// KIẾN THỨC CỐT LÕI</div>
+    <div class="nav-item" onclick="goTo('components')" id="nav-components">
+      <span class="nav-icon">🧩</span> Các thành phần
+    </div>
+    <div class="nav-item" onclick="goTo('threadgroup')" id="nav-threadgroup">
+      <span class="nav-icon">⚙️</span> Thread Group
+    </div>
+    <div class="nav-item" onclick="goTo('listeners')" id="nav-listeners">
+      <span class="nav-icon">📊</span> Listeners & Metrics
+    </div>
+  </div>
+
+  <div class="nav-section">
+    <div class="nav-section-title">// THỰC HÀNH</div>
+    <div class="nav-item" onclick="goTo('practice1')" id="nav-practice1">
+      <span class="nav-icon">🚀</span> Bài lab 1: GET/POST
+    </div>
+    <div class="nav-item" onclick="goTo('practice2')" id="nav-practice2">
+      <span class="nav-icon">🔐</span> Bài lab 2: Auth + Token
+    </div>
+    <div class="nav-item" onclick="goTo('csv')" id="nav-csv">
+      <span class="nav-icon">📂</span> CSV Data-driven
+    </div>
+  </div>
+
+  <div class="nav-section">
+    <div class="nav-section-title">// KIỂM TRA</div>
+    <div class="nav-item" onclick="goTo('quiz')" id="nav-quiz">
+      <span class="nav-icon">🧠</span> Quiz kiểm tra
+    </div>
+    <div class="nav-item" onclick="goTo('cheatsheet')" id="nav-cheatsheet">
+      <span class="nav-icon">📋</span> Cheat Sheet
+    </div>
+  </div>
+</div>
+
+<!-- MAIN -->
+<div class="main">
+  <div class="topbar">
+    <button class="menu-toggle" onclick="toggleMenu()">☰</button>
+    <div class="topbar-title" id="topbar-title">Tổng quan</div>
+    <div class="topbar-tag" id="topbar-tag">APACHE JMETER</div>
+  </div>
+
+  <!-- HOME -->
+  <div class="page active" id="page-home">
+    <div class="content-area">
+      <div class="hero">
+        <div class="hero-eyebrow">// PERFORMANCE TESTING</div>
+        <h1 class="hero-h1">Học <span>JMeter</span><br>từ số không</h1>
+        <p class="hero-sub">Khóa học thực hành, dễ hiểu — từ gửi request đơn giản đến load test với hàng trăm user ảo.</p>
+        <button class="btn-start" onclick="goTo('intro')">Bắt đầu học →</button>
+      </div>
+
+      <div class="stats-row">
+        <div class="stat-card">
+          <div class="stat-num">8</div>
+          <div class="stat-label">Bài học</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-num">10</div>
+          <div class="stat-label">Câu quiz</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-num">3</div>
+          <div class="stat-label">Bài lab thực hành</div>
+        </div>
+      </div>
+
+      <div class="info-block">
+        <h3>🗺️ Lộ trình học</h3>
+        <div class="step-list">
+          <div class="step-item">
+            <div class="step-num">1</div>
+            <div class="step-content">
+              <h4>Nền tảng</h4>
+              <p>JMeter là gì, dùng khi nào, cài đặt, và giao diện cơ bản.</p>
+            </div>
+          </div>
+          <div class="step-item">
+            <div class="step-num">2</div>
+            <div class="step-content">
+              <h4>Thành phần cốt lõi</h4>
+              <p>Thread Group, HTTP Request, Listener, Assertion, Timer.</p>
+            </div>
+          </div>
+          <div class="step-item">
+            <div class="step-num">3</div>
+            <div class="step-content">
+              <h4>Thực hành API thực tế</h4>
+              <p>GET/POST, gửi JSON body, thêm Header, lấy token.</p>
+            </div>
+          </div>
+          <div class="step-item">
+            <div class="step-num">4</div>
+            <div class="step-content">
+              <h4>Data-driven & Load test</h4>
+              <p>CSV, nhiều user, đọc report, phân tích kết quả.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- INTRO -->
+  <div class="page" id="page-intro">
+    <div class="content-area">
+      <div class="lesson-header">
+        <div class="lesson-num">01</div>
+        <div class="lesson-meta">
+          <h2>JMeter là gì?</h2>
+          <p>Hiểu rõ vấn đề trước khi học tool. Tại sao cần test hiệu năng?</p>
+        </div>
+      </div>
+
+      <div class="info-block">
+        <h3>🔍 Định nghĩa đơn giản</h3>
+        <p>JMeter là công cụ nguồn mở của Apache dùng để <strong>giả lập nhiều người dùng</strong> cùng gửi request tới hệ thống, từ đó đo lường hiệu năng và phát hiện điểm yếu.</p>
+        <div class="highlight-box">
+          <strong>Postman</strong> → gửi 1 request để kiểm tra chức năng đúng/sai<br>
+          <strong>JMeter</strong> → gửi <em>hàng trăm request có kiểm soát</em> để xem hệ thống có chịu tải không
+        </div>
+      </div>
+
+      <div class="info-block">
+        <h3>📌 Các loại test trong JMeter</h3>
+        <table class="data-table">
+          <thead>
+            <tr><th>Loại test</th><th>Mục đích</th><th>Ví dụ</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>Load Test</td><td>Kiểm tra tải bình thường</td><td>100 user login trong 5 phút</td></tr>
+            <tr><td>Stress Test</td><td>Đẩy hệ thống vượt giới hạn</td><td>Tăng từ 100 lên 1000 user</td></tr>
+            <tr><td>Spike Test</td><td>Tăng tải đột ngột</td><td>Từ 10 nhảy lên 500 user ngay lập tức</td></tr>
+            <tr><td>Soak Test</td><td>Chạy dài hạn kiểm tra memory leak</td><td>50 user chạy liên tục 4 tiếng</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="info-block">
+        <h3>⚙️ Cài đặt JMeter</h3>
+        <div class="step-list">
+          <div class="step-item">
+            <div class="step-num">1</div>
+            <div class="step-content">
+              <h4>Cài Java</h4>
+              <p>JMeter chạy trên Java. Kiểm tra bằng lệnh:</p>
+              <div class="code-block">java -version</div>
+            </div>
+          </div>
+          <div class="step-item">
+            <div class="step-num">2</div>
+            <div class="step-content">
+              <h4>Tải JMeter</h4>
+              <p>Tải từ <strong>jmeter.apache.org</strong>, giải nén ra thư mục.</p>
+            </div>
+          </div>
+          <div class="step-item">
+            <div class="step-num">3</div>
+            <div class="step-content">
+              <h4>Mở JMeter</h4>
+              <div class="code-block"><span class="comment"># Windows</span><br>bin\jmeter.bat<br><br><span class="comment"># Mac / Linux</span><br>bin/jmeter</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="lesson-nav">
+        <button class="btn-nav" onclick="goTo('home')">← Quay lại</button>
+        <button class="btn-nav primary" onclick="goTo('components')">Bài tiếp: Thành phần →</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- COMPONENTS -->
+  <div class="page" id="page-components">
+    <div class="content-area">
+      <div class="lesson-header">
+        <div class="lesson-num">02</div>
+        <div class="lesson-meta">
+          <h2>Các thành phần JMeter</h2>
+          <p>10 từ khóa bạn phải thuộc lòng để dùng JMeter được.</p>
+        </div>
+      </div>
+
+      <div class="info-block">
+        <h3>🔄 Luồng cơ bản nhất</h3>
+        <div class="flow">
+          <div class="flow-box">Test Plan</div>
+          <div class="flow-arr">→</div>
+          <div class="flow-box">Thread Group</div>
+          <div class="flow-arr">→</div>
+          <div class="flow-box">HTTP Request</div>
+          <div class="flow-arr">→</div>
+          <div class="flow-box">Listener</div>
+        </div>
+        <p style="color:var(--muted); font-size:13px; margin-top: 8px;">Chỉ cần 4 thành phần này là bạn đã chạy được bài test đầu tiên.</p>
+      </div>
+
+      <div class="component-grid">
+        <div class="component-card">
+          <div class="component-icon">📋</div>
+          <div class="component-name">Test Plan</div>
+          <div class="component-desc">File gốc chứa toàn bộ kịch bản test. Hiểu như "project" của bạn.</div>
+        </div>
+        <div class="component-card">
+          <div class="component-icon">👥</div>
+          <div class="component-name">Thread Group</div>
+          <div class="component-desc">Định nghĩa số user ảo, ramp-up, số lần lặp. Trái tim của mọi kịch bản.</div>
+        </div>
+        <div class="component-card">
+          <div class="component-icon">📡</div>
+          <div class="component-name">HTTP Request (Sampler)</div>
+          <div class="component-desc">Nơi cấu hình và gửi request: URL, method, body, headers.</div>
+        </div>
+        <div class="component-card">
+          <div class="component-icon">📊</div>
+          <div class="component-name">Listener</div>
+          <div class="component-desc">Xem kết quả: View Results Tree, Summary Report, Aggregate Report.</div>
+        </div>
+        <div class="component-card">
+          <div class="component-icon">✅</div>
+          <div class="component-name">Assertion</div>
+          <div class="component-desc">Kiểm tra response đúng không. Ví dụ: status code phải là 200.</div>
+        </div>
+        <div class="component-card">
+          <div class="component-icon">⏱️</div>
+          <div class="component-name">Timer</div>
+          <div class="component-desc">Tạo khoảng nghỉ giữa các request để giả lập user thật hơn.</div>
+        </div>
+        <div class="component-card">
+          <div class="component-icon">🗂️</div>
+          <div class="component-name">Config Element</div>
+          <div class="component-desc">Cấu hình dùng chung: HTTP Header Manager, CSV Data Set, Defaults.</div>
+        </div>
+        <div class="component-card">
+          <div class="component-icon">🔍</div>
+          <div class="component-name">Extractor</div>
+          <div class="component-desc">Trích xuất dữ liệu từ response (JSON Extractor, Regex Extractor).</div>
+        </div>
+      </div>
+
+      <div class="lesson-nav">
+        <button class="btn-nav" onclick="goTo('intro')">← Quay lại</button>
+        <button class="btn-nav primary" onclick="goTo('threadgroup')">Bài tiếp: Thread Group →</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- THREAD GROUP -->
+  <div class="page" id="page-threadgroup">
+    <div class="content-area">
+      <div class="lesson-header">
+        <div class="lesson-num">03</div>
+        <div class="lesson-meta">
+          <h2>Thread Group chi tiết</h2>
+          <p>Hiểu rõ 3 thông số quan trọng nhất để điều khiển tải test.</p>
+        </div>
+      </div>
+
+      <div class="info-block">
+        <h3>⚙️ 3 thông số cốt lõi</h3>
+        <table class="data-table">
+          <thead>
+            <tr><th>Thông số</th><th>Ý nghĩa</th><th>Ví dụ</th></tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Number of Threads</td>
+              <td>Số user ảo sẽ chạy đồng thời</td>
+              <td>10 = giả lập 10 người dùng</td>
+            </tr>
+            <tr>
+              <td>Ramp-Up Period (s)</td>
+              <td>Thời gian để đạt đủ số user</td>
+              <td>10 users / 10s = thêm 1 user/giây</td>
+            </tr>
+            <tr>
+              <td>Loop Count</td>
+              <td>Mỗi user lặp lại bao nhiêu lần</td>
+              <td>10 users × 5 loop ≈ 50 requests</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="info-block">
+        <h3>🧮 Công thức tính tổng request</h3>
+        <div class="code-block"><span class="keyword">Tổng request ≈ Threads × Loop Count</span><br><br><span class="comment">Ví dụ: 20 users × 3 loops = ~60 requests</span><br><span class="comment">Lưu ý: nếu có nhiều HTTP Request trong Thread thì tổng còn tăng thêm!</span></div>
+
+        <div class="highlight-box">
+          💡 <strong>Quy tắc vàng:</strong> Luôn debug với <strong>1 user, 1 loop trước</strong>. Khi chạy ổn rồi mới tăng dần số user và loop.
+        </div>
+      </div>
+
+      <div class="info-block">
+        <h3>📌 Assertion — Kiểm tra response đúng</h3>
+        <p>Request gửi đi không chưa đủ — bạn cần biết kết quả có đúng không.</p>
+        <div class="step-list">
+          <div class="step-item">
+            <div class="step-num">1</div>
+            <div class="step-content">
+              <h4>Chuột phải HTTP Request → Add → Assertions → Response Assertion</h4>
+              <p>Chọn "Response Code" và nhập <code>200</code></p>
+            </div>
+          </div>
+          <div class="step-item">
+            <div class="step-num">2</div>
+            <div class="step-content">
+              <h4>Kiểm tra nội dung response</h4>
+              <p>Chọn "Response Body" → "Contains" → nhập từ cần kiểm tra, ví dụ <code>success</code></p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="lesson-nav">
+        <button class="btn-nav" onclick="goTo('components')">← Quay lại</button>
+        <button class="btn-nav primary" onclick="goTo('listeners')">Bài tiếp: Listeners →</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- LISTENERS -->
+  <div class="page" id="page-listeners">
+    <div class="content-area">
+      <div class="lesson-header">
+        <div class="lesson-num">04</div>
+        <div class="lesson-meta">
+          <h2>Listeners & Metrics</h2>
+          <p>Đọc được kết quả test mới biết hệ thống chạy tốt hay không.</p>
+        </div>
+      </div>
+
+      <div class="info-block">
+        <h3>🔭 Các Listener phổ biến</h3>
+        <table class="data-table">
+          <thead>
+            <tr><th>Listener</th><th>Dùng khi nào</th><th>Lưu ý</th></tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>View Results Tree</td>
+              <td>Debug, xem chi tiết request/response</td>
+              <td>⚠️ Tắt khi chạy tải lớn — nặng máy</td>
+            </tr>
+            <tr>
+              <td>Summary Report</td>
+              <td>Xem nhanh tổng hợp: avg, min, max, error%</td>
+              <td>✅ Nhẹ, dùng khi chạy thật</td>
+            </tr>
+            <tr>
+              <td>Aggregate Report</td>
+              <td>Thống kê chi tiết hơn Summary</td>
+              <td>✅ Dùng thường xuyên</td>
+            </tr>
+            <tr>
+              <td>Response Time Graph</td>
+              <td>Xem biểu đồ thời gian theo thời gian</td>
+              <td>Cần bật trước khi chạy</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="info-block">
+        <h3>📈 Các chỉ số cần hiểu</h3>
+        <div class="cheat-grid">
+          <div class="cheat-card">
+            <h4>// THỜI GIAN</h4>
+            <div class="cheat-row"><span class="cheat-key">Response Time</span><span class="cheat-val">Từ gửi request đến nhận đủ response</span></div>
+            <div class="cheat-row"><span class="cheat-key">Latency</span><span class="cheat-val">Từ gửi đến nhận byte đầu tiên</span></div>
+            <div class="cheat-row"><span class="cheat-key">Connect Time</span><span class="cheat-val">Thời gian thiết lập kết nối TCP</span></div>
+          </div>
+          <div class="cheat-card">
+            <h4>// TỶ LỆ & THÔNG LƯỢNG</h4>
+            <div class="cheat-row"><span class="cheat-key">Throughput</span><span class="cheat-val">Số req/giây hệ thống xử lý được</span></div>
+            <div class="cheat-row"><span class="cheat-key">Error %</span><span class="cheat-val">Tỷ lệ request bị lỗi</span></div>
+            <div class="cheat-row"><span class="cheat-key">Samples</span><span class="cheat-val">Tổng số request đã gửi</span></div>
+          </div>
+        </div>
+
+        <div class="highlight-box">
+          <strong>Cách đọc nhanh:</strong><br>
+          • <strong>Average cao</strong> → hệ thống chậm<br>
+          • <strong>Max quá cao so với Average</strong> → có request bị treo bất thường<br>
+          • <strong>Error % > 0</strong> → phải xem ngay nguyên nhân lỗi là gì<br>
+          • <strong>Throughput thấp</strong> → khả năng xử lý của server yếu
+        </div>
+      </div>
+
+      <div class="info-block">
+        <h3>⚠️ Phân biệt Pass chức năng vs Pass hiệu năng</h3>
+        <p>Một request có thể <strong>status 200, response đúng</strong> → pass chức năng. Nhưng nếu mất <strong>8 giây mới trả về</strong>, hoặc khi 100 user thì timeout → <strong>không pass hiệu năng</strong>.</p>
+        <div class="highlight-box">Đây là điểm khác biệt quan trọng nhất giữa functional test và performance test!</div>
+      </div>
+
+      <div class="lesson-nav">
+        <button class="btn-nav" onclick="goTo('threadgroup')">← Quay lại</button>
+        <button class="btn-nav primary" onclick="goTo('practice1')">Bài tiếp: Lab 1 →</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- PRACTICE 1 -->
+  <div class="page" id="page-practice1">
+    <div class="content-area">
+      <div class="lesson-header">
+        <div class="lesson-num">05</div>
+        <div class="lesson-meta">
+          <h2>Bài lab 1: GET & POST cơ bản</h2>
+          <p>Thực hành tạo test plan đầu tiên với API công cộng httpbin.org</p>
+        </div>
+      </div>
+
+      <div class="info-block">
+        <h3>🚀 Bài 1A — GET Request đơn giản</h3>
+        <p>Test API: <code>GET https://httpbin.org/get</code></p>
+        <ol class="step-list">
+          <div class="step-item">
+            <div class="step-num">1</div>
+            <div class="step-content">
+              <h4>Thêm Thread Group</h4>
+              <p>Chuột phải Test Plan → Add → Threads → Thread Group</p>
+              <div class="code-block">Number of Threads: 1<br>Ramp-Up Period: 1<br>Loop Count: 1</div>
+            </div>
+          </div>
+          <div class="step-item">
+            <div class="step-num">2</div>
+            <div class="step-content">
+              <h4>Thêm HTTP Request</h4>
+              <p>Chuột phải Thread Group → Add → Sampler → HTTP Request</p>
+              <div class="code-block">Protocol: https<br>Server Name: httpbin.org<br>Method: GET<br>Path: /get</div>
+            </div>
+          </div>
+          <div class="step-item">
+            <div class="step-num">3</div>
+            <div class="step-content">
+              <h4>Thêm Listener</h4>
+              <p>Add → Listener → <strong>View Results Tree</strong> và <strong>Summary Report</strong></p>
+            </div>
+          </div>
+          <div class="step-item">
+            <div class="step-num">4</div>
+            <div class="step-content">
+              <h4>Run & Kiểm tra</h4>
+              <p>Nhấn nút ▶️ xanh. Kiểm tra response code <strong>200</strong> và body JSON.</p>
+            </div>
+          </div>
+        </ol>
+      </div>
+
+      <div class="info-block">
+        <h3>📮 Bài 1B — POST Request với JSON Body</h3>
+        <p>Test API: <code>POST https://httpbin.org/post</code></p>
+        <div class="step-list">
+          <div class="step-item">
+            <div class="step-num">1</div>
+            <div class="step-content">
+              <h4>Cấu hình HTTP Request</h4>
+              <div class="code-block">Method: POST<br>Server: httpbin.org<br>Path: /post</div>
+            </div>
+          </div>
+          <div class="step-item">
+            <div class="step-num">2</div>
+            <div class="step-content">
+              <h4>Thêm Body Data (tab Body Data)</h4>
+              <div class="code-block"><span class="string">{<br>  "name": "intern tester",<br>  "role": "qa"<br>}</span></div>
+            </div>
+          </div>
+          <div class="step-item">
+            <div class="step-num">3</div>
+            <div class="step-content">
+              <h4>Thêm HTTP Header Manager</h4>
+              <p>Add → Config Element → HTTP Header Manager</p>
+              <div class="code-block">Content-Type: application/json</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="info-block">
+        <h3>🏋️ Bài 1C — Tăng tải nhẹ</h3>
+        <p>Đổi Thread Group sang cấu hình sau và chạy lại:</p>
+        <div class="code-block">Number of Threads: 10<br>Ramp-Up Period: 5<br>Loop Count: 3</div>
+        <p style="margin-top:12px; color: var(--muted);">Sau khi chạy, trả lời:<br>• Tổng samples là bao nhiêu? (10 × 3 = ?)<br>• Error % là bao nhiêu?<br>• Average response time là bao nhiêu ms?</p>
+      </div>
+
+      <div class="lesson-nav">
+        <button class="btn-nav" onclick="goTo('listeners')">← Quay lại</button>
+        <button class="btn-nav primary" onclick="goTo('practice2')">Bài tiếp: Lab 2 →</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- PRACTICE 2 -->
+  <div class="page" id="page-practice2">
+    <div class="content-area">
+      <div class="lesson-header">
+        <div class="lesson-num">06</div>
+        <div class="lesson-meta">
+          <h2>Bài lab 2: Auth & Token</h2>
+          <p>Xử lý luồng login → lấy token → dùng token cho các request tiếp theo.</p>
+        </div>
+      </div>
+
+      <div class="info-block">
+        <h3>🔄 Luồng API có xác thực</h3>
+        <div class="flow">
+          <div class="flow-box">Login API</div>
+          <div class="flow-arr">→</div>
+          <div class="flow-box">Lấy token</div>
+          <div class="flow-arr">→</div>
+          <div class="flow-box">Lưu biến ${token}</div>
+          <div class="flow-arr">→</div>
+          <div class="flow-box">Dùng Bearer ${token}</div>
+        </div>
+      </div>
+
+      <div class="info-block">
+        <h3>🔍 JSON Extractor — Trích xuất dữ liệu</h3>
+        <p>Sau request Login, thêm JSON Extractor để lấy token từ response:</p>
+        <p>Chuột phải HTTP Request (Login) → Add → Post Processors → <strong>JSON Extractor</strong></p>
+        <div class="code-block"><span class="comment"># Cấu hình JSON Extractor</span><br>Variable Name: <span class="keyword">token</span><br>JSON Path: <span class="string">$.token</span><br>Default Value: NOT_FOUND</div>
+        <div class="highlight-box">
+          Ví dụ response Login trả về:<br>
+          <code>{"token": "eyJhbGciOi..."}</code><br><br>
+          JSON Path <code>$.token</code> sẽ lấy giá trị đó và lưu vào biến <code>${token}</code>
+        </div>
+      </div>
+
+      <div class="info-block">
+        <h3>🔑 Dùng biến ${} trong JMeter</h3>
+        <p>Tất cả biến trong JMeter dùng cú pháp <code>${ten_bien}</code></p>
+        <table class="data-table">
+          <thead><tr><th>Biến</th><th>Cách tạo</th><th>Dùng ở đâu</th></tr></thead>
+          <tbody>
+            <tr><td>${token}</td><td>JSON Extractor</td><td>Header: Authorization: Bearer ${token}</td></tr>
+            <tr><td>${username}</td><td>CSV Data Set Config</td><td>Body: "user": "${username}"</td></tr>
+            <tr><td>${userId}</td><td>JSON Extractor từ response</td><td>Path: /api/users/${userId}</td></tr>
+          </tbody>
+        </table>
+
+        <div class="code-block"><span class="comment"># Trong HTTP Header Manager của request cần auth</span><br>Name: Authorization<br>Value: <span class="string">Bearer ${token}</span></div>
+      </div>
+
+      <div class="info-block">
+        <h3>🚨 Lỗi hay gặp khi làm với token</h3>
+        <div class="step-list">
+          <div class="step-item">
+            <div class="step-num">!</div>
+            <div class="step-content">
+              <h4>Quên Content-Type khi POST JSON</h4>
+              <p>Server không hiểu body → lỗi 400 hoặc nhận sai dữ liệu.</p>
+            </div>
+          </div>
+          <div class="step-item">
+            <div class="step-num">!</div>
+            <div class="step-content">
+              <h4>Token hết hạn giữa chừng</h4>
+              <p>Login ở đầu nhưng token expire → các request sau lỗi 401.</p>
+            </div>
+          </div>
+          <div class="step-item">
+            <div class="step-num">!</div>
+            <div class="step-content">
+              <h4>JSON Path sai</h4>
+              <p>Biến lưu giá trị "NOT_FOUND" thay vì token thật → kiểm tra lại JSON Path.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="lesson-nav">
+        <button class="btn-nav" onclick="goTo('practice1')">← Quay lại</button>
+        <button class="btn-nav primary" onclick="goTo('csv')">Bài tiếp: CSV →</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- CSV -->
+  <div class="page" id="page-csv">
+    <div class="content-area">
+      <div class="lesson-header">
+        <div class="lesson-num">07</div>
+        <div class="lesson-meta">
+          <h2>CSV Data-driven Testing</h2>
+          <p>Chạy cùng kịch bản với nhiều bộ dữ liệu khác nhau tự động.</p>
+        </div>
+      </div>
+
+      <div class="info-block">
+        <h3>📂 Chuẩn bị file CSV</h3>
+        <p>Tạo file <code>users.csv</code> với nội dung:</p>
+        <div class="code-block"><span class="comment"># users.csv</span><br><span class="keyword">username,password</span><br><span class="string">user1,pass123<br>user2,pass456<br>user3,pass789</span></div>
+      </div>
+
+      <div class="info-block">
+        <h3>⚙️ Cấu hình CSV Data Set Config</h3>
+        <p>Chuột phải Thread Group → Add → Config Element → <strong>CSV Data Set Config</strong></p>
+        <div class="code-block">Filename: <span class="string">/path/to/users.csv</span><br>Variable Names: <span class="keyword">username,password</span><br>Delimiter: ,<br>Recycle on EOF: True<br>Stop thread on EOF: False<br>Sharing mode: All threads</div>
+      </div>
+
+      <div class="info-block">
+        <h3>🔗 Dùng biến CSV trong request</h3>
+        <div class="code-block"><span class="comment"># Trong HTTP Request body:</span><br><span class="string">{<br>  "username": "${username}",<br>  "password": "${password}"<br>}</span></div>
+        <div class="highlight-box">
+          Kết quả: mỗi lần chạy, JMeter tự động lấy 1 dòng tiếp theo trong CSV.<br>
+          <strong>10 users × 3 loops = 30 lần chạy</strong> → dùng lần lượt 30 dòng dữ liệu (hoặc lặp lại nếu ít hơn).
+        </div>
+      </div>
+
+      <div class="info-block">
+        <h3>⏱️ Timer — Mô phỏng người dùng thật</h3>
+        <p>Người thật không click liên tục 0 giây. Thêm timer để giả lập hành vi thực tế:</p>
+        <p>Add → Timer → <strong>Constant Timer</strong></p>
+        <div class="code-block"><span class="comment"># Nghỉ 2 giây giữa mỗi request</span><br>Thread Delay: <span class="keyword">2000</span> <span class="comment">(milliseconds)</span></div>
+        <p style="margin-top:12px; color: var(--muted);">Ngoài Constant Timer còn có <strong>Gaussian Random Timer</strong> để thêm tính ngẫu nhiên như người thật hơn.</p>
+      </div>
+
+      <div class="lesson-nav">
+        <button class="btn-nav" onclick="goTo('practice2')">← Quay lại</button>
+        <button class="btn-nav primary" onclick="goTo('quiz')">Đến Quiz →</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- QUIZ -->
+  <div class="page" id="page-quiz">
+    <div class="content-area">
+      <div class="lesson-header">
+        <div class="lesson-num">🧠</div>
+        <div class="lesson-meta">
+          <h2>Quiz kiểm tra</h2>
+          <p>10 câu hỏi để xem bạn đã nắm vững kiến thức chưa.</p>
+        </div>
+      </div>
+
+      <div id="quiz-container"></div>
+
+      <div id="quiz-result" style="display:none;" class="done-banner">
+        <div class="done-icon">🎉</div>
+        <div class="done-text">
+          <h4 id="quiz-score-text">Kết quả</h4>
+          <p id="quiz-score-sub">Xem lại các câu sai để nắm chắc hơn nhé!</p>
+        </div>
+      </div>
+
+      <div class="lesson-nav" style="margin-top:24px;">
+        <button class="btn-nav" onclick="goTo('csv')">← Quay lại</button>
+        <button class="btn-nav primary" onclick="goTo('cheatsheet')">Cheat Sheet →</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- CHEAT SHEET -->
+  <div class="page" id="page-cheatsheet">
+    <div class="content-area">
+      <div class="lesson-header">
+        <div class="lesson-num">📋</div>
+        <div class="lesson-meta">
+          <h2>Cheat Sheet</h2>
+          <p>Tóm tắt tất cả kiến thức trên 1 trang — dùng làm tài liệu tham khảo khi làm việc.</p>
+        </div>
+      </div>
+
+      <div class="cheat-grid">
+        <div class="cheat-card">
+          <h4>// THÀNH PHẦN CỐT LÕI</h4>
+          <div class="cheat-row"><span class="cheat-key">Test Plan</span><span class="cheat-val">File chứa kịch bản tổng</span></div>
+          <div class="cheat-row"><span class="cheat-key">Thread Group</span><span class="cheat-val">User, ramp-up, loop</span></div>
+          <div class="cheat-row"><span class="cheat-key">HTTP Request</span><span class="cheat-val">Sampler gửi request</span></div>
+          <div class="cheat-row"><span class="cheat-key">Listener</span><span class="cheat-val">Xem kết quả</span></div>
+          <div class="cheat-row"><span class="cheat-key">Assertion</span><span class="cheat-val">Kiểm tra response</span></div>
+          <div class="cheat-row"><span class="cheat-key">Timer</span><span class="cheat-val">Khoảng nghỉ giữa req</span></div>
+          <div class="cheat-row"><span class="cheat-key">Extractor</span><span class="cheat-val">Trích xuất dữ liệu</span></div>
+        </div>
+
+        <div class="cheat-card">
+          <h4>// THÔNG SỐ THREAD GROUP</h4>
+          <div class="cheat-row"><span class="cheat-key">Threads</span><span class="cheat-val">Số user ảo</span></div>
+          <div class="cheat-row"><span class="cheat-key">Ramp-Up</span><span class="cheat-val">Giây để đạt đủ user</span></div>
+          <div class="cheat-row"><span class="cheat-key">Loop Count</span><span class="cheat-val">Số lần lặp/user</span></div>
+          <div class="cheat-row"><span class="cheat-key">Duration</span><span class="cheat-val">Chạy bao nhiêu giây</span></div>
+          <div class="cheat-row"><span class="cheat-key">Tổng req</span><span class="cheat-val">Threads × Loop</span></div>
+        </div>
+
+        <div class="cheat-card">
+          <h4>// METRICS QUAN TRỌNG</h4>
+          <div class="cheat-row"><span class="cheat-key">Response Time</span><span class="cheat-val">Thời gian toàn bộ req</span></div>
+          <div class="cheat-row"><span class="cheat-key">Latency</span><span class="cheat-val">Đến byte đầu tiên</span></div>
+          <div class="cheat-row"><span class="cheat-key">Throughput</span><span class="cheat-val">req/giây</span></div>
+          <div class="cheat-row"><span class="cheat-key">Error %</span><span class="cheat-val">Tỷ lệ lỗi</span></div>
+          <div class="cheat-row"><span class="cheat-key">Samples</span><span class="cheat-val">Tổng req đã gửi</span></div>
+        </div>
+
+        <div class="cheat-card">
+          <h4>// BIẾN & EXTRACTOR</h4>
+          <div class="cheat-row"><span class="cheat-key">${variable}</span><span class="cheat-val">Dùng biến trong JMeter</span></div>
+          <div class="cheat-row"><span class="cheat-key">$.token</span><span class="cheat-val">JSON Path lấy token</span></div>
+          <div class="cheat-row"><span class="cheat-key">Bearer ${token}</span><span class="cheat-val">Header Authorization</span></div>
+          <div class="cheat-row"><span class="cheat-key">CSV Data Set</span><span class="cheat-val">Đọc data từ file CSV</span></div>
+        </div>
+
+        <div class="cheat-card">
+          <h4>// THÊM COMPONENT</h4>
+          <div class="cheat-row"><span class="cheat-key">Thread Group</span><span class="cheat-val">Test Plan → Add → Threads</span></div>
+          <div class="cheat-row"><span class="cheat-key">HTTP Request</span><span class="cheat-val">Thread Group → Sampler</span></div>
+          <div class="cheat-row"><span class="cheat-key">Assertion</span><span class="cheat-val">HTTP Req → Assertions</span></div>
+          <div class="cheat-row"><span class="cheat-key">Header Mgr</span><span class="cheat-val">→ Config Element</span></div>
+          <div class="cheat-row"><span class="cheat-key">Extractor</span><span class="cheat-val">→ Post Processors</span></div>
+        </div>
+
+        <div class="cheat-card">
+          <h4>// LOẠI PERFORMANCE TEST</h4>
+          <div class="cheat-row"><span class="cheat-key">Load Test</span><span class="cheat-val">Tải bình thường/dự kiến</span></div>
+          <div class="cheat-row"><span class="cheat-key">Stress Test</span><span class="cheat-val">Vượt giới hạn để tìm điểm vỡ</span></div>
+          <div class="cheat-row"><span class="cheat-key">Spike Test</span><span class="cheat-val">Tăng tải đột ngột</span></div>
+          <div class="cheat-row"><span class="cheat-key">Soak Test</span><span class="cheat-val">Chạy dài, kiểm tra memory</span></div>
+        </div>
+      </div>
+
+      <div class="done-banner">
+        <div class="done-icon">🏆</div>
+        <div class="done-text">
+          <h4>Chúc mừng bạn đã hoàn thành khóa học!</h4>
+          <p>Bước tiếp theo: cài JMeter và thực hành Bài lab 1 ngay hôm nay. Chỉ cần làm được GET/POST là bạn đã đi được 50% rồi!</p>
+        </div>
+      </div>
+
+      <div class="lesson-nav">
+        <button class="btn-nav" onclick="goTo('quiz')">← Quay lại</button>
+        <button class="btn-nav primary" onclick="goTo('home')">🏠 Về trang chủ</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+// ===== DATA =====
+const pages = {
+  home: { title: 'Tổng quan', tag: 'HOME' },
+  intro: { title: 'JMeter là gì?', tag: 'BÀI 1' },
+  components: { title: 'Các thành phần', tag: 'BÀI 2' },
+  threadgroup: { title: 'Thread Group', tag: 'BÀI 3' },
+  listeners: { title: 'Listeners & Metrics', tag: 'BÀI 4' },
+  practice1: { title: 'Bài lab 1: GET/POST', tag: 'LAB 1' },
+  practice2: { title: 'Bài lab 2: Auth & Token', tag: 'LAB 2' },
+  csv: { title: 'CSV Data-driven', tag: 'BÀI 7' },
+  quiz: { title: 'Quiz kiểm tra', tag: 'QUIZ' },
+  cheatsheet: { title: 'Cheat Sheet', tag: 'REF' }
+};
+
+const lessonOrder = ['home','intro','components','threadgroup','listeners','practice1','practice2','csv','quiz','cheatsheet'];
+const visited = new Set(['home']);
+
+const quizData = [
+  {
+    q: "Thread Group dùng để làm gì?",
+    opts: [
+      "Gửi HTTP request tới server",
+      "Định nghĩa số user ảo, ramp-up và số lần lặp",
+      "Xem kết quả sau khi chạy",
+      "Trích xuất token từ response"
+    ],
+    correct: 1,
+    explain: "Thread Group là nơi cấu hình: bao nhiêu user ảo (Threads), tăng lên trong bao lâu (Ramp-Up), và mỗi user chạy bao nhiêu lần (Loop Count)."
+  },
+  {
+    q: "10 users, Loop Count = 5. Gần đúng có bao nhiêu request được gửi?",
+    opts: ["5", "10", "50", "15"],
+    correct: 2,
+    explain: "Tổng request ≈ Threads × Loop Count = 10 × 5 = 50."
+  },
+  {
+    q: "Để test POST JSON, tại sao phải thêm header Content-Type: application/json?",
+    opts: [
+      "Để JMeter nhận dạng được request",
+      "Để server hiểu rằng body gửi lên là JSON",
+      "Để tránh lỗi SSL",
+      "Vì mặc định JMeter chặn POST request"
+    ],
+    correct: 1,
+    explain: "Content-Type header thông báo cho server biết định dạng body. Nếu thiếu, server có thể không parse được JSON body."
+  },
+  {
+    q: "Biến ${token} trong JMeter thường được tạo bằng cách nào?",
+    opts: [
+      "Gõ thẳng trong HTTP Header Manager",
+      "Dùng JSON Extractor sau response của Login API",
+      "Tạo trong Test Plan",
+      "Import từ file .properties"
+    ],
+    correct: 1,
+    explain: "JSON Extractor được thêm vào sau request Login, cấu hình JSON Path (ví dụ $.token) và Variable Name = token. Từ đó dùng ${token} trong các request tiếp theo."
+  },
+  {
+    q: "Vì sao không nên bật View Results Tree khi chạy tải lớn?",
+    opts: [
+      "Vì nó giới hạn số request",
+      "Vì nó tốn nhiều RAM/CPU làm chậm JMeter, kết quả không đáng tin",
+      "Vì nó không hiển thị được lỗi",
+      "Vì JMeter không hỗ trợ trên production"
+    ],
+    correct: 1,
+    explain: "View Results Tree lưu toàn bộ request/response chi tiết vào bộ nhớ. Khi chạy hàng nghìn request, điều này làm nặng máy và có thể ảnh hưởng đến kết quả đo."
+  },
+  {
+    q: "Response code 200 có đảm bảo performance tốt không?",
+    opts: [
+      "Có, 200 là pass",
+      "Không, 200 chỉ xác nhận chức năng đúng, không nói gì về tốc độ",
+      "Chỉ khi average < 1000ms",
+      "Phụ thuộc vào loại API"
+    ],
+    correct: 1,
+    explain: "200 OK chỉ nghĩa là response đúng chức năng. Nếu mất 8 giây, hoặc khi 100 user thì timeout → không pass performance test."
+  },
+  {
+    q: "CSV Data Set Config dùng để làm gì?",
+    opts: [
+      "Lưu kết quả test ra file CSV",
+      "Đọc dữ liệu từ file CSV để chạy test với nhiều bộ data khác nhau",
+      "Import cấu hình từ file ngoài",
+      "Export report dạng bảng"
+    ],
+    correct: 1,
+    explain: "CSV Data Set Config cho phép đọc file CSV và map từng cột thành biến JMeter. Mỗi lần chạy lấy 1 dòng dữ liệu mới — cực kỳ hữu ích cho data-driven testing."
+  },
+  {
+    q: "Listener nào phù hợp nhất để debug xem request/response chi tiết?",
+    opts: [
+      "Aggregate Report",
+      "Summary Report",
+      "View Results Tree",
+      "Response Time Graph"
+    ],
+    correct: 2,
+    explain: "View Results Tree hiển thị chi tiết từng request và response, rất tốt để debug. Chỉ dùng khi chạy ít user — tắt đi khi chạy load test thật."
+  },
+  {
+    q: "Ramp-Up Period = 10 giây, Threads = 10. Điều đó có nghĩa gì?",
+    opts: [
+      "10 user cùng bắt đầu ngay lập tức",
+      "Mỗi 10 giây thêm 1 user",
+      "JMeter thêm khoảng 1 user mỗi giây để đạt 10 user sau 10 giây",
+      "Mỗi user chạy 10 giây rồi dừng"
+    ],
+    correct: 2,
+    explain: "Ramp-Up Period là thời gian để JMeter đạt đủ số Threads. 10 users trong 10 giây = trung bình 1 user được khởi động mỗi giây."
+  },
+  {
+    q: "Để test luồng: login → lấy userId → GET /users/${userId}, cần dùng gì?",
+    opts: [
+      "Chỉ cần 2 HTTP Request",
+      "HTTP Request + JSON Extractor + biến ${userId}",
+      "CSV Data Set Config",
+      "Response Assertion"
+    ],
+    correct: 1,
+    explain: "Cần JSON Extractor sau request Login để trích xuất userId (JSON Path: $.userId), lưu vào biến ${userId}. Request tiếp theo dùng /users/${userId} trong Path."
+  }
+];
+
+// ===== NAVIGATION =====
+function goTo(pageId) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+
+  document.getElementById('page-' + pageId).classList.add('active');
+  document.getElementById('nav-' + pageId)?.classList.add('active');
+
+  const info = pages[pageId];
+  document.getElementById('topbar-title').textContent = info.title;
+  document.getElementById('topbar-tag').textContent = info.tag;
+
+  visited.add(pageId);
+  updateProgress();
+
+  // Close sidebar on mobile
+  document.getElementById('sidebar').classList.remove('open');
+
+  window.scrollTo(0, 0);
+}
+
+function updateProgress() {
+  const total = lessonOrder.length;
+  const done = lessonOrder.filter(p => visited.has(p)).length;
+  const pct = Math.round((done / total) * 100);
+  document.getElementById('progress-fill').style.width = pct + '%';
+  document.getElementById('progress-pct').textContent = pct + '%';
+}
+
+function toggleMenu() {
+  document.getElementById('sidebar').classList.toggle('open');
+}
+
+// ===== QUIZ =====
+let quizAnswers = {};
+let quizDone = false;
+
+function buildQuiz() {
+  const container = document.getElementById('quiz-container');
+  container.innerHTML = '';
+
+  quizData.forEach((q, qi) => {
+    const letters = ['A', 'B', 'C', 'D'];
+    const opts = q.opts.map((o, oi) =>
+      `<button class="quiz-opt" id="opt-${qi}-${oi}" onclick="answerQuiz(${qi}, ${oi})">
+        <span class="quiz-opt-letter">${letters[oi]}</span>
+        ${o}
+      </button>`
+    ).join('');
+
+    container.innerHTML += `
+      <div class="quiz-card" id="quiz-card-${qi}">
+        <div class="quiz-q"><span>Q${qi+1}</span>${q.q}</div>
+        <div class="quiz-options">${opts}</div>
+        <div class="quiz-feedback" id="fb-${qi}"></div>
+      </div>
+    `;
+  });
+}
+
+function answerQuiz(qi, choice) {
+  if (quizAnswers[qi] !== undefined) return;
+  quizAnswers[qi] = choice;
+
+  const q = quizData[qi];
+  const opts = document.querySelectorAll(`[id^="opt-${qi}-"]`);
+  opts.forEach((o, i) => {
+    o.style.pointerEvents = 'none';
+    if (i === q.correct) o.classList.add('correct');
+    else if (i === choice && choice !== q.correct) o.classList.add('wrong');
+  });
+
+  const fb = document.getElementById(`fb-${qi}`);
+  fb.classList.add('show');
+  if (choice === q.correct) {
+    fb.classList.add('correct');
+    fb.textContent = '✅ Chính xác! ' + q.explain;
+  } else {
+    fb.classList.add('wrong');
+    fb.textContent = '❌ Chưa đúng. ' + q.explain;
+  }
+
+  if (Object.keys(quizAnswers).length === quizData.length) {
+    showQuizResult();
+  }
+}
+
+function showQuizResult() {
+  const correct = Object.entries(quizAnswers).filter(([qi, ans]) => quizData[qi].correct === ans).length;
+  const total = quizData.length;
+  const pct = Math.round(correct / total * 100);
+
+  const el = document.getElementById('quiz-result');
+  el.style.display = 'flex';
+  document.getElementById('quiz-score-text').textContent = `Bạn trả lời đúng ${correct}/${total} câu (${pct}%)`;
+
+  let msg;
+  if (pct >= 90) msg = '🔥 Xuất sắc! Bạn đã nắm vững JMeter cơ bản!';
+  else if (pct >= 70) msg = '👍 Khá tốt! Xem lại các câu sai để nắm chắc hơn.';
+  else msg = '📚 Hãy xem lại bài học rồi thử lại nhé!';
+
+  document.getElementById('quiz-score-sub').textContent = msg;
+}
+
+// Init
+buildQuiz();
+updateProgress();
+</script>
+</body>
+</html>
