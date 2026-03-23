@@ -1,1 +1,1 @@
-[https://thovinh.github.io/Hoc_Jmeter/](url)
+https://thovinh.github.io/Hoc_Jmeter/
